@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self' file:; connect-src https://pokeapi.co https://raw.githubusercontent.com; img-src data: https://raw.githubusercontent.com; style-src 'unsafe-inline'; script-src file: 'unsafe-inline'"
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef1f6;
+      color: #182744;
+      font: 15px system-ui;
+    }
+    header {
+      background: #db2645;
+      color: white;
+      padding: 22px 5% 18px;
+      border-bottom: 6px solid #192844;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    header b {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    header small {
+      display: block;
+      letter-spacing: 2px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+    i {
+      width: 48px;
+      height: 48px;
+      border: 4px solid white;
+      background: radial-gradient(
+        circle at 35% 25%,
+        white 6%,
+        #62e1ff 15%,
+        #128adc 48%,
+        #133f87
+      );
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px #192844;
+    }
+    header span {
+      margin-left: auto;
+      color: #ffdf69;
+      letter-spacing: 3px;
+    }
+    main {
+      max-width: 720px;
+      margin: auto;
+      padding: 18px 4% 100px;
+    }
+    nav {
+      display: flex;
+      background: white;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      box-shadow: 0 -4px 18px #1b2b4412;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: none;
+      border-radius: 13px;
+      padding: 13px;
+      font-weight: 650;
+      min-width: 0;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    nav button {
+      flex: 1;
+      font-size: 11px;
+      padding: 10px 0;
+      color: #56637a;
+    }
+    nav b {
+      display: block;
+      font-size: 22px;
+    }
+    nav .active {
+      color: #cf1e3e;
+    }
+    form,
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input,
+    select,
+    .row > * {
+      flex: 1;
+      width: 0;
+    }
+    .dark {
+      background: #192844;
+      color: white;
+    }
+    .red {
+      background: #d52242;
+      color: white;
+    }
+    h2 {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    small,
+    .muted {
+      color: #59677e;
+    }
+    header small {
+      color: white;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 12px;
+    }
+    .card,
+    .panel {
+      background: white;
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 3px 0 #dce2ec;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+    .card {
+      text-transform: capitalize;
+      font-size: 16px;
+    }
+    .card small {
+      display: block;
+      text-align: left;
+      font: 700 12px monospace;
+    }
+    .card img,
+    .hero {
+      display: block;
+      margin: auto;
+      width: 100%;
+      height: 111px;
+      object-fit: contain;
+      background: radial-gradient(
+        circle,
+        #e3edf6 0 43%,
+        transparent 44% 47%,
+        #ecf2f9 48% 50%,
+        transparent 51%
+      );
+    }
+    .hero {
+      height: 210px;
+    }
+    .panel {
+      margin: 14px 0;
+    }
+    .panel h1 {
+      text-transform: capitalize;
+      margin: 6px;
+    }
+    em {
+      display: inline-block;
+      border-radius: 40px;
+      padding: 6px 16px;
+      margin: 4px;
+      font-style: normal;
+      background: #ffdf73;
+      font-weight: bold;
+    }
+    em + em {
+      background: #abe7da;
+    }
+    section {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid #e1e6ee;
+    }
+    .wide {
+      width: 100%;
+      margin: 6px 0;
+    }
+    .notice {
+      padding: 14px;
+      background: #fff0c6;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    strong {
+      color: #bf1638;
+    }
+    select {
+      font-size: 14px;
+      padding: 12px 6px;
+    }
+    #msg:empty {
+      display: none;
+    }
+  </style>
+  <header>
+    <i></i>
+    <div><small>GEN I — VII</small><b>Pokédex de campo</b></div>
+    <span>●●●</span>
+  </header>
+  <main>
+    <div class="notice" id="msg" role="status"></div>
+    <div id="view"></div>
+  </main>
+  <nav></nav>
+  <script src="names.js"></script>
+  <script src="app.js"></script>
+</html>
