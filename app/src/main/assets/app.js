@@ -10,8 +10,36 @@ const regions = [
   "Teselia",
   "Kalos",
   "Alola",
+  "Galar",
+  "Hisui",
+  "Paldea y expansiones",
 ];
-const limits = [0, 151, 251, 386, 493, 649, 721, 809];
+const limits = [0, 151, 251, 386, 493, 649, 721, 809, 898, 905, 1025];
+const palette = {
+  Normal: "#adb3b9",
+  Fuego: "#ff854a",
+  Agua: "#57acff",
+  Planta: "#76d476",
+  Eléctrico: "#ffdb48",
+  Hielo: "#81e4eb",
+  Lucha: "#fa746a",
+  Veneno: "#d88ceb",
+  Tierra: "#e8b071",
+  Volador: "#a8c6ff",
+  Psíquico: "#ff80ac",
+  Bicho: "#badb49",
+  Roca: "#d3c078",
+  Fantasma: "#ad96e3",
+  Dragón: "#9189ff",
+  Siniestro: "#a59594",
+  Acero: "#b0c9d4",
+  Hada: "#ffb5df",
+};
+function badges(id) {
+  return catalog[id].types
+    .map((type) => `<em style="background:${palette[type]}">${type}</em>`)
+    .join("");
+}
 const types = {
   normal: "Normal",
   fire: "Fuego",
@@ -39,7 +67,7 @@ const art = (id) =>
   id +
   ".png";
 const number = (id) => "#" + String(id).padStart(3, "0");
-const title = (id) => names[id][0].toUpperCase() + names[id].slice(1);
+const title = (id) => catalog[id].name;
 const date = (t) => new Date(+t).toLocaleString("es-MX");
 let tab = 0,
   region = 0,
@@ -47,7 +75,7 @@ let tab = 0,
   current = 0,
   version = 0,
   busy = false,
-  offset = 0;
+  selectedType = "";
 function go(n) {
   version++;
   busy = false;
@@ -88,16 +116,27 @@ function go(n) {
         (i) =>
           i &&
           (!region || (i > limits[region - 1] && i <= limits[region])) &&
+          (!selectedType || catalog[i].types.includes(selectedType)) &&
           (!onlySaved || stored.has(i)),
       );
-    top = `<form onsubmit="event.preventDefault();search(this.elements.q.value)"><input name="q" placeholder="Nombre o número" aria-label="Buscar Pokémon" required><button class="dark">Buscar</button></form>
-<div class="row"><select onchange="region=+this.value;offset=0;go(0)">${regions.map((r, i) => `<option value="${i}" ${region === i ? "selected" : ""}>${r}</option>`).join("")}</select><button class="${onlySaved ? "dark" : ""}" onclick="onlySaved=!onlySaved;offset=0;go(0)">Guardados · ${saved.length}</button></div>
-<button class="red wide" onclick="randomPick()">⚄  Aleatorio · toca o sacude</button><h2>Pokédex nacional · ${ids.length}</h2>`;
+    top = `<div class="expedition"><div><small>REGISTRO DE CAMPO</small><h1>Pokédex nacional</h1><progress value="${saved.length}" max="1025"></progress><b>${saved.length} / 1025</b></div><button onclick="randomPick()">⚄ Aleatorio</button></div>
+<form onsubmit="event.preventDefault();search(this.elements.q.value)"><input name="q" placeholder="Buscar por nombre o número" aria-label="Buscar Pokémon" required><button class="dark">Buscar</button></form>
+<div class="row"><select aria-label="Región" onchange="region=+this.value;go(0)">${regions.map((r, i) => `<option value="${i}" ${region === i ? "selected" : ""}>${r}</option>`).join("")}</select><select aria-label="Tipo" onchange="selectedType=this.value;go(0)"><option value="">Todos los tipos</option>${Object.values(
+      types,
+    )
+      .sort()
+      .map(
+        (t) => `<option ${selectedType === t ? "selected" : ""}>${t}</option>`,
+      )
+      .join(
+        "",
+      )}</select><button class="${onlySaved ? "dark" : ""}" onclick="onlySaved=!onlySaved;go(0)">Guardados</button></div>
+<h2>${regions[region]} <span>· ${ids.length}</span></h2>`;
   }
-  const start = tab ? 0 : offset;
+
   view.innerHTML = top + '<div class="grid"></div><div id="more"></div>';
   if (!ids.length)
-    view.innerHTML += "<p>Aquí aparecerán tus Pokémon cuando los guardes.</p>";
+    view.innerHTML += "<p>No hay coincidencias en esta selección.</p>";
   const connected = Device.online();
   function append(from) {
     for (const id of ids.slice(from, from + 20)) {
@@ -106,7 +145,7 @@ function go(n) {
         .querySelector(".grid")
         .insertAdjacentHTML(
           "beforeend",
-          `<button class="card" onclick="lookup(${id})"><small>${number(id)} ${+p?.favorito ? "★" : p ? "✓" : ""}</small><img loading="lazy" alt="" ${p || connected ? `src="${p?.imagen || art(id)}"` : ''} onerror="this.style.visibility='hidden'">${title(id)}</button>`,
+          `<button class="card" style="--tone:${palette[catalog[id].types[0]]}" onclick="lookup(${id})"><small>${number(id)} ${+p?.favorito ? "★" : p ? "✓" : ""}</small><img loading="lazy" alt="" ${p || connected ? `src="${p?.imagen || art(id)}"` : ""} onerror="this.style.visibility='hidden'"><b>${title(id)}</b><div>${badges(id)}</div></button>`,
         );
     }
     const more = document.querySelector("#more");
@@ -115,13 +154,10 @@ function go(n) {
     more.onclick = () => append(from + 20);
   }
   const storedIds = new Set(saved.map((p) => +p.id));
-  append(start);
+  append(0);
 }
-const species = names.map((name) =>
-  name.replace(/-(normal|plant|altered|land|red-striped|standard|male|incarnate|ordinary|aria|shield|average|50|baile|midday|solo|red-meteor|disguised)$/, "")
-);
-function search(input) {
-  const key = input
+function normalize(input) {
+  return input
     .trim()
     .toLowerCase()
     .normalize("NFD")
@@ -130,12 +166,16 @@ function search(input) {
     .replace(/♂/g, "-m")
     .replace(/[.’']/g, "")
     .replace(/[: ]+/g, "-");
+}
+const aliases = catalog.map((p) => (p ? normalize(p.name) : ""));
+function search(input) {
+  const key = normalize(input);
   const id = /^\d+$/.test(key)
     ? Number(key)
-    : names.findIndex((name, i) => name === key || species[i] === key);
-  if (id < 1 || id > 809)
+    : names.findIndex((name, i) => name === key || aliases[i] === key);
+  if (id < 1 || id > 1025)
     return (msg.textContent =
-      "Escribe una especie de las generaciones I a VII o un número del 1 al 809.");
+      "Escribe una especie de las generaciones I a IX o un número del 1 al 1025.");
   lookup(id);
 }
 function randomPick() {
@@ -144,7 +184,7 @@ function randomPick() {
   lookup(
     !Device.online() && saved.length
       ? +saved[Math.floor(Math.random() * saved.length)].id
-      : 1 + Math.floor(Math.random() * 809),
+      : 1 + Math.floor(Math.random() * 1025),
   );
 }
 async function imageData(url, signal) {
@@ -213,14 +253,151 @@ async function lookup(id) {
     if (request === version) busy = false;
   }
 }
+const statLabels = [
+  "PS",
+  "Ataque",
+  "Defensa",
+  "At. especial",
+  "Def. especial",
+  "Velocidad",
+];
+const releases = [
+  [151, "Rojo y Verde", "Game Boy"],
+  [251, "Oro y Plata", "Game Boy Color"],
+  [386, "Rubí y Zafiro", "Game Boy Advance"],
+  [493, "Diamante y Perla", "Nintendo DS"],
+  [649, "Negro y Blanco", "Nintendo DS"],
+  [721, "X e Y", "Nintendo 3DS"],
+  [802, "Sol y Luna", "Nintendo 3DS"],
+  [807, "Ultrasol y Ultraluna", "Nintendo 3DS"],
+  [809, "Pokémon GO", "Móvil"],
+  [890, "Espada y Escudo", "Nintendo Switch"],
+  [892, "La isla de la armadura", "Nintendo Switch"],
+  [893, "Espada y Escudo · evento", "Nintendo Switch"],
+  [898, "Las nieves de la corona", "Nintendo Switch"],
+  [905, "Leyendas Pokémon: Arceus", "Nintendo Switch"],
+  [1010, "Escarlata y Púrpura", "Nintendo Switch"],
+  [1017, "La máscara turquesa", "Nintendo Switch"],
+  [1024, "El disco índigo", "Nintendo Switch"],
+  [1025, "El tesoro oculto del Área Cero · Epílogo", "Nintendo Switch"],
+];
+function debut(id) {
+  const [, game, system] = releases.find(([last]) => id <= last);
+  return [game, system];
+}
+const notes = {
+  1: "Desde que nace lleva en el lomo una semilla. Mientras Bulbasaur crece, la semilla se alimenta de sus reservas.",
+  2: "El capullo de su espalda gana peso y sus patas se fortalecen para sostenerlo.",
+  3: "Su gran flor capta la luz del sol. Por eso suele desplazarse en busca de lugares soleados.",
+  4: "La llama de su cola acompaña a Charmander desde que nace. Su intensidad revela cómo se siente.",
+  5: "Cuando se agita en combate, barre el terreno con la cola y se abre paso con las garras.",
+  6: "Su aliento puede fundir la roca. En el bosque, una ráfaga de ese fuego puede provocar un incendio accidental.",
+  7: "Al refugiarse en su caparazón, comprime el agua que luego dispara contra su rival.",
+  8: "Las orejas y la cola le sirven de timón al nadar. En tierra se protege dentro del caparazón.",
+  9: "Los dos cañones de su caparazón lanzan chorros a presión capaces de empujarlo hacia atrás.",
+  10: "Sus pequeñas patas se adhieren a las hojas. Así puede trepar incluso por superficies casi verticales.",
+  11: "Mientras se transforma, su cuerpo blando queda protegido por una cubierta tan rígida como una coraza.",
+  12: "El polvo que recubre sus alas repele el agua y le permite volar bajo la lluvia.",
+  25: "Sus mejillas almacenan electricidad. Cuando se reúne una multitud de Pikachu, sus descargas pueden desatar una tormenta.",
+  94: "Se esconde en la sombra de su presa. Un escalofrío repentino puede delatar su presencia.",
+  133: "Su inestable composición genética le permite adaptarse al entorno mediante evoluciones muy distintas.",
+  143: "Después de llenar el estómago se duerme allí mismo, aunque esté en mitad del camino.",
+  150: "Nació de experimentos genéticos con Mew. Su extraordinaria capacidad psíquica lo convierte en un rival formidable.",
+  151: "Su ADN guarda información de muchas especies. Es tan escurridizo que apenas se deja ver.",
+  257: "Las llamas brotan de sus muñecas al combatir. Cuanto más difícil es el rival, más intensamente arden.",
+  448: "Percibe el aura de los seres vivos y puede detectar movimientos que quedan fuera de su campo de visión.",
+  658: "Comprime el agua para formar estrellas afiladas que arroja con gran precisión.",
+  778: "Oculta su cuerpo bajo una tela que imita la silueta de Pikachu para poder acercarse a los demás.",
+  906: "Al frotarse las patas libera un aroma dulce que distrae a quienes lo rodean.",
+  1025: "Prepara pequeños bocados venenosos. Quien los come puede quedar bajo su control y bailar a su antojo.",
+};
+function description(id) {
+  if (notes[id]) return notes[id];
+  const p = catalog[id];
+  const primary = p.stats.indexOf(Math.max(...p.stats));
+  const traits = [
+    "resiste combates largos gracias a su reserva de puntos de salud",
+    "destaca al atacar cuerpo a cuerpo",
+    "sobresale al resistir impactos físicos",
+    "destaca por la potencia de sus ataques especiales",
+    "resiste especialmente bien los ataques especiales",
+    "destaca por su rapidez",
+  ];
+  const lineage = p.previous ? "Evoluciona de " + title(p.previous) + ". " : "";
+  return (
+    lineage +
+    p.name +
+    " combina " +
+    (p.types.length === 1 ? "el tipo " : "los tipos ") +
+    p.types.join(" y ") +
+    " con la habilidad " +
+    p.abilities[0][0] +
+    ". En combate " +
+    traits[primary] +
+    "."
+  );
+}
+let audioContext;
+let activeCall;
+async function playCall(id) {
+  const button = document.querySelector("#cry");
+  try {
+    audioContext ??= new AudioContext();
+    await audioContext.resume();
+    const audio = audioContext;
+    activeCall?.stop();
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    const p = catalog[id];
+    const pitch = 150 + p.stats[5] * 2.4 + ((id * 71) % 170);
+    const duration = 0.45 + (id % 13) * 0.034;
+    const start = audio.currentTime;
+    oscillator.type = ["triangle", "square", "sine", "triangle"][id % 4];
+    for (let i = 0; i < 6; i++) {
+      const time = start + (duration * i) / 6;
+      const ratio = 0.65 + ((id * (i + 3) * 37 + p.stats[i]) % 120) / 100;
+      oscillator.frequency.linearRampToValueAtTime(pitch * ratio, time);
+      volume.gain.setValueAtTime(0.001, time);
+      volume.gain.linearRampToValueAtTime(
+        oscillator.type === "square" ? 0.065 : 0.18,
+        time + 0.015,
+      );
+      volume.gain.exponentialRampToValueAtTime(0.001, time + duration / 6);
+    }
+    oscillator.connect(volume).connect(audio.destination);
+    activeCall = oscillator;
+    button.textContent = "♪ Sonando";
+    oscillator.onended = () => {
+      if (activeCall === oscillator) {
+        button.textContent = "▶ Oír llamada";
+        activeCall = null;
+      }
+    };
+    oscillator.start();
+    oscillator.stop(start + duration);
+  } catch {
+    button.textContent = "Audio no disponible";
+  }
+}
+
 function detail(p, source) {
   current = +p.id;
   msg.textContent = "";
   scrollTo(0, 0);
   const fav = +p.favorito;
+  const info = catalog[current];
+  const [game, system] = debut(current);
   view.innerHTML = `<button onclick="go(tab)">‹ ${tabs[tab]}</button>
-<div class="panel"><small>${number(current)} · ${source}</small><img class="hero" src="${p.imagen}"><h1>${title(current)}</h1><em>${p.tipo1}</em>${p.tipo2 ? "<em>" + p.tipo2 + "</em>" : ""}
+<div class="panel entry" style="--tone:${palette[info.types[0]]}">
+<div class="stage"><small>${number(current)} · ${source}</small><img class="hero" src="${p.imagen}" alt="${title(current)}"><button id="cry" onclick="playCall(current)">▶ Oír llamada</button></div>
+<h1>${title(current)}</h1>${badges(current)}
+<h3>${info.category}</h3>
+<p class="story">${description(current)}</p>
+<div class="origin"><small>DEBUT · ${system}</small><br>${game}</div>
+<h3>Habilidades</h3><div class="skills">${info.abilities.map(([name, hidden]) => `<b>${name}${hidden ? " · Oculta" : ""}</b>`).join("")}</div>
 <section>Peso<b>${p.peso} kg</b></section><section>Altura<b>${p.altura} m</b></section><section>Experiencia base<b>${+p.exp < 0 ? "Sin dato" : p.exp}</b></section>
+<h3>Estadísticas base</h3>
+${info.stats.map((value, i) => `<div class="stat">${statLabels[i]}<progress value="${value}" max="255"></progress><b>${value}</b></div>`).join("")}
 ${fav ? `<p>★ ${date(p.marca)} · ${p.bateria == null ? "Batería desconocida" : p.bateria + "% de batería"}</p>` : ""}</div>
 <div class="row"><button class="red" id="star">${fav ? "★ Quitar favorito" : "☆ Añadir favorito"}</button><button class="dark" id="send">Compartir</button></div>`;
   document.querySelector("#star").onclick = () => {
