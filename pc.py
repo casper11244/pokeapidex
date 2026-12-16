@@ -1,4 +1,6 @@
 """Vista de escritorio con SQLite local. Ejecutar con python3 pc.py."""
+import errno
+import http.client
 import json
 import sqlite3
 import time
@@ -11,7 +13,7 @@ root = Path(__file__).resolve().parent
 assets = root / "app/src/main/assets"
 database = root / "build/campo-pc.db"
 database.parent.mkdir(exist_ok=True)
-url = "http://127.0.0.1:8765"
+host = "127.0.0.1"
 
 with closing(sqlite3.connect(database)) as db:
     db.executescript("""
@@ -80,7 +82,7 @@ class Desktop(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path != "/db" or self.headers.get("Origin") != url:
+        if self.path != "/db" or self.headers.get("Origin") != f"http://{host}:{self.server.server_port}":
             return self.send_error(403)
         try:
             size = int(self.headers["Content-Length"])
@@ -95,11 +97,42 @@ class Desktop(BaseHTTPRequestHandler):
             self.send_error(400)
 
 
-if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8765), Desktop) as server:
-        print("Pokédex disponible en", url, "· Ctrl+C para cerrar", flush=True)
-        webbrowser.open(url)
+def running_dex(port):
+    connection = http.client.HTTPConnection(host, port, timeout=1)
+    try:
+        connection.request("GET", "/pc.js")
+        response = connection.getresponse()
+        script = (root / "pc.js").read_bytes()
+        return response.status == 200 and response.read(len(script) + 1) == script
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        connection.close()
+
+
+def main():
+    for port in range(8765, 8786):
+        url = f"http://{host}:{port}"
         try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+            server = ThreadingHTTPServer((host, port), Desktop)
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+            if running_dex(port):
+                print("La Pokédex ya está abierta en", url, flush=True)
+                webbrowser.open(url)
+                return
+            continue
+        with server:
+            print("Pokédex disponible en", url, "· Ctrl+C para cerrar", flush=True)
+            webbrowser.open(url)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+        return
+    print("Los puertos locales del 8765 al 8785 están ocupados.")
+
+
+if __name__ == "__main__":
+    main()
