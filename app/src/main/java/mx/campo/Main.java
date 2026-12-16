@@ -43,6 +43,22 @@ public class Main extends Activity implements SensorEventListener {
     page.getSettings().setAllowFileAccess(false);
     page.setWebViewClient(
       new WebViewClient() {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
+          android.net.Uri uri = request.getUrl();
+          if (!"appassets.androidplatform.net".equals(uri.getHost())) return null;
+          String name = uri.getLastPathSegment();
+          if ("index.html".equals(name) || "app.js".equals(name) || "names.js".equals(name)) {
+            try {
+              return new WebResourceResponse(name.endsWith(".js") ? "text/javascript" : "text/html",
+                  "UTF-8", getAssets().open(name));
+            } catch (java.io.IOException e) {
+              android.util.Log.e("Dex", "Recurso local ausente", e);
+            }
+          }
+          return new WebResourceResponse("text/plain", "UTF-8", null);
+        }
+
         public boolean shouldOverrideUrlLoading(
           WebView v,
           WebResourceRequest request
@@ -52,7 +68,7 @@ public class Main extends Activity implements SensorEventListener {
       }
     );
     page.addJavascriptInterface(new Device(), "Device");
-    page.loadUrl("file:///android_asset/index.html");
+    page.loadUrl("https://appassets.androidplatform.net/index.html");
   }
 
   public class Device {

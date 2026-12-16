@@ -98,6 +98,7 @@ function go(n) {
   view.innerHTML = top + '<div class="grid"></div><div id="more"></div>';
   if (!ids.length)
     view.innerHTML += "<p>Aquí aparecerán tus Pokémon cuando los guardes.</p>";
+  const connected = Device.online();
   function append(from) {
     for (const id of ids.slice(from, from + 20)) {
       const p = storedIds.has(id) ? local(id) : null;
@@ -105,7 +106,7 @@ function go(n) {
         .querySelector(".grid")
         .insertAdjacentHTML(
           "beforeend",
-          `<button class="card" onclick="lookup(${id})"><small>${number(id)} ${+p?.favorito ? "★" : p ? "✓" : ""}</small><img loading="lazy" alt="" src="${p?.imagen || art(id)}" onerror="this.style.visibility='hidden'">${title(id)}</button>`,
+          `<button class="card" onclick="lookup(${id})"><small>${number(id)} ${+p?.favorito ? "★" : p ? "✓" : ""}</small><img loading="lazy" alt="" ${p || connected ? `src="${p?.imagen || art(id)}"` : ''} onerror="this.style.visibility='hidden'">${title(id)}</button>`,
         );
     }
     const more = document.querySelector("#more");
@@ -116,6 +117,9 @@ function go(n) {
   const storedIds = new Set(saved.map((p) => +p.id));
   append(start);
 }
+const species = names.map((name) =>
+  name.replace(/-(normal|plant|altered|land|red-striped|standard|male|incarnate|ordinary|aria|shield|average|50|baile|midday|solo|red-meteor|disguised)$/, "")
+);
 function search(input) {
   const key = input
     .trim()
@@ -126,7 +130,9 @@ function search(input) {
     .replace(/♂/g, "-m")
     .replace(/[.’']/g, "")
     .replace(/[: ]+/g, "-");
-  const id = /^\d+$/.test(key) ? Number(key) : names.indexOf(key);
+  const id = /^\d+$/.test(key)
+    ? Number(key)
+    : names.findIndex((name, i) => name === key || species[i] === key);
   if (id < 1 || id > 809)
     return (msg.textContent =
       "Escribe una especie de las generaciones I a VII o un número del 1 al 809.");

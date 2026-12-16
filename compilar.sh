@@ -7,7 +7,7 @@ jarfile="$sdk/platforms/android-37.0/android.jar"
 src=app/src/main
 mkdir -p build/classes
 sed 's/<manifest /<manifest package="mx.campo" /' "$src/AndroidManifest.xml" > build/AndroidManifest.xml
-"$tools/aapt" package -f -M build/AndroidManifest.xml -I "$jarfile" -S "$src/res" -A "$src/assets" --min-sdk-version 26 --target-sdk-version 36 -F build/base.apk
+"$tools/aapt" package -f -M build/AndroidManifest.xml -I "$jarfile" -S "$src/res" -A "$src/assets" --version-code 1 --version-name 1.0 --min-sdk-version 26 --target-sdk-version 36 -F build/base.apk
 javac -source 8 -target 8 -classpath "$jarfile" -d build/classes "$src/java/mx/campo/Main.java"
 "$tools/d8" --lib "$jarfile" --min-api 26 --output build build/classes/mx/campo/*.class
 (cd build && "$tools/aapt" add base.apk classes.dex)
