@@ -12,7 +12,7 @@ const regions = [
   "Alola",
   "Galar",
   "Hisui",
-  "Paldea y expansiones",
+  "Paldea",
 ];
 const limits = [0, 151, 251, 386, 493, 649, 721, 809, 898, 905, 1025];
 const palette = {
@@ -121,7 +121,7 @@ function go(n) {
       );
     top = `<div class="expedition"><div><small>REGISTRO DE CAMPO</small><h1>Pokédex nacional</h1><progress value="${saved.length}" max="1025"></progress><b>${saved.length} / 1025</b></div><button onclick="randomPick()">⚄ Aleatorio</button></div>
 <form onsubmit="event.preventDefault();search(this.elements.q.value)"><input name="q" placeholder="Buscar por nombre o número" aria-label="Buscar Pokémon" required><button class="dark">Buscar</button></form>
-<div class="row"><select aria-label="Región" onchange="region=+this.value;go(0)">${regions.map((r, i) => `<option value="${i}" ${region === i ? "selected" : ""}>${r}</option>`).join("")}</select><select aria-label="Tipo" onchange="selectedType=this.value;go(0)"><option value="">Todos los tipos</option>${Object.values(
+<div class="row"><select aria-label="Región" onchange="region=+this.value;go(0)">${regions.map((r, i) => `<option value="${i}" ${region === i ? "selected" : ""}>${i ? r : "Región"}</option>`).join("")}</select><select aria-label="Tipo" onchange="selectedType=this.value;go(0)"><option value="">Tipo</option>${Object.values(
       types,
     )
       .sort()
@@ -286,6 +286,29 @@ function debut(id) {
   return [game, system];
 }
 const notes = {
+  13: "Su aguijón es pequeño pero venenoso. El intenso color de su cuerpo sirve de aviso a los depredadores.",
+  14: "Permanece casi inmóvil entre las ramas mientras su cuerpo cambia bajo la cubierta rígida.",
+  15: "Defiende su territorio en grupo y ataca con los aguijones de las patas y del abdomen.",
+  16: "En la hierba alta levanta una nube de polvo con las alas para hacer salir a los insectos.",
+  17: "Vigila una extensa zona desde el aire y protege con firmeza los límites de su territorio.",
+  18: "Sus amplias alas levantan fuertes corrientes de aire. Desde lo alto localiza presas diminutas.",
+  19: "Sus incisivos crecen sin pausa. Los mantiene a raya royendo cuanto encuentra en su camino.",
+  20: "Con sus patas traseras palmeadas atraviesa los ríos en busca de alimento.",
+  21: "Sus alas cortas le exigen un aleteo constante. Su agudo grito alerta a la bandada.",
+  22: "Con el cuello y el pico alargados captura presas tanto en tierra como bajo el agua.",
+  23: "Se desliza entre la hierba en silencio y busca huevos en los nidos de las aves.",
+  24: "Despliega el dibujo de su cuello para intimidar a su presa antes de rodearla con el cuerpo.",
+  26: "Cuando acumula demasiada electricidad, usa la cola para descargar el exceso en el suelo.",
+  27: "Excava madrigueras en zonas secas. Si siente peligro, se enrolla y protege el vientre.",
+  28: "Se repliega en una bola de púas y aprovecha las pendientes para desplazarse rodando.",
+  152: "La hoja de su cabeza le permite percibir la humedad y localizar un lugar cálido donde descansar.",
+  155: "Cuando se asusta se encoge y enciende las llamas de su espalda para mantener a raya al rival.",
+  158: "Sus mandíbulas son tan fuertes que hasta un mordisco juguetón puede resultar peligroso.",
+  252: "Las diminutas estructuras de sus patas le permiten trepar por superficies verticales.",
+  255: "Guarda una llama en su interior. Al abrazarlo se siente el calor que desprende su cuerpo.",
+  258: "La aleta de su cabeza percibe las corrientes del agua y le permite orientarse en los ríos.",
+  909: "Las escamas de su vientre captan el calor del entorno y lo transforman en energía de fuego.",
+  912: "Cuida con esmero su cresta. El aceite que cubre sus plumas evita que el agua penetre en ellas.",
   1: "Desde que nace lleva en el lomo una semilla. Mientras Bulbasaur crece, la semilla se alimenta de sus reservas.",
   2: "El capullo de su espalda gana peso y sus patas se fortalecen para sostenerlo.",
   3: "Su gran flor capta la luz del sol. Por eso suele desplazarse en busca de lugares soleados.",
@@ -391,7 +414,7 @@ function detail(p, source) {
 <div class="panel entry" style="--tone:${palette[info.types[0]]}">
 <div class="stage"><small>${number(current)} · ${source}</small><img class="hero" src="${p.imagen}" alt="${title(current)}"><button id="cry" onclick="playCall(current)">▶ Oír llamada</button></div>
 <h1>${title(current)}</h1>${badges(current)}
-<h3>${info.category}</h3>
+<h3>${info.category}</h3><div class="row"><button class="red" id="star">${fav ? "★ Quitar favorito" : "☆ Añadir favorito"}</button><button class="dark" id="send">Compartir</button></div>
 <p class="story">${description(current)}</p>
 <div class="origin"><small>DEBUT · ${system}</small><br>${game}</div>
 <h3>Habilidades</h3><div class="skills">${info.abilities.map(([name, hidden]) => `<b>${name}${hidden ? " · Oculta" : ""}</b>`).join("")}</div>
@@ -399,7 +422,7 @@ function detail(p, source) {
 <h3>Estadísticas base</h3>
 ${info.stats.map((value, i) => `<div class="stat">${statLabels[i]}<progress value="${value}" max="255"></progress><b>${value}</b></div>`).join("")}
 ${fav ? `<p>★ ${date(p.marca)} · ${p.bateria == null ? "Batería desconocida" : p.bateria + "% de batería"}</p>` : ""}</div>
-<div class="row"><button class="red" id="star">${fav ? "★ Quitar favorito" : "☆ Añadir favorito"}</button><button class="dark" id="send">Compartir</button></div>`;
+<button class="wide" onclick="go(tab)">Volver a ${tabs[tab]}</button>`;
   document.querySelector("#star").onclick = () => {
     Device.mark(current, !fav);
     detail(local(current), "SQLite");

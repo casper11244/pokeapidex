@@ -32,8 +32,8 @@ Dibujo para A. Usuario → limpiar texto → identificar número → buscar en S
 ### Función para analizar en K
 
 ```js
-function search(input) {
-  const key = input
+function normalize(input) {
+  return input
     .trim()
     .toLowerCase()
     .normalize("NFD")
@@ -42,18 +42,11 @@ function search(input) {
     .replace(/♂/g, "-m")
     .replace(/[.’']/g, "")
     .replace(/[: ]+/g, "-");
-  const id = /^\d+$/.test(key)
-    ? Number(key)
-    : names.findIndex((name, i) => name === key || species[i] === key);
-  if (id < 1 || id > 809)
-    return (msg.textContent =
-      "Escribe una especie de las generaciones I a VII o un número del 1 al 809.");
-  lookup(id);
 }
 ```
 
-23. Encierra `lookup(id);` porque inicia la consulta de la ficha validada.
-24. Quitar `.replace(/♀/g, "-f")` afectaría la búsqueda con ese símbolo. Nidoran-f seguiría disponible por número.
+23. Encierra `.toLowerCase()` para señalar cómo PIKACHU coincide con pikachu.
+24. Quitar la sustitución de ♀ afectaría a Nidoran♀. Su número todavía permite encontrarlo.
 25. En `.trim()`, un input nulo produciría un TypeError y se detendría la búsqueda.
 26. Pertenece a la acción del usuario. Dos personas pueden guardar a Pikachu en momentos y niveles de batería distintos.
 27. Muestro la última alta porque al quitar la estrella se limpia la marca anterior.

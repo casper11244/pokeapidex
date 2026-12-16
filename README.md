@@ -1,6 +1,6 @@
-# Pokédex de campo • generaciones I a VII
+# Pokédex de campo • generaciones I a IX
 
-Instala **Dex.apk** en Android 8 o superior. El APK lleva firma de desarrollo. Para editarlo, abre esta carpeta en Android Studio. El módulo usa Java, WebView y SQLite de Android. La interfaz necesita un Android System WebView actualizado. El catálogo de PokeAPI abarca del 001 al 809 y utiliza una forma por número nacional.
+Instala **Dex.apk** en Android 8 o superior. El APK lleva firma de desarrollo. Para editarlo, abre esta carpeta en Android Studio. El módulo usa Java, WebView y SQLite de Android. La interfaz necesita un Android System WebView actualizado. El catálogo de PokeAPI abarca del 001 al 1025 y utiliza una forma por número nacional.
 
 Para reproducir la compilación local ejecuta `bash compilar.sh` con JDK 21, Android SDK Platform 37.0 y Build Tools 36.0.0. El script genera una clave de pruebas en build. El proyecto Gradle alternativo usa compileSdk 36 y AGP 8.10.1.
 
@@ -64,3 +64,9 @@ Datos de [PokeAPI](https://pokeapi.co/) e imágenes de [PokeAPI sprites](https:/
 ## Ejecutar en PC sin emulador
 
 Desde esta carpeta ejecuta `python3 pc.py`. Abre http://127.0.0.1:8765 en el navegador y conserva la terminal abierta. Ctrl+C detiene el servidor. Los datos de escritorio se guardan en build/campo-pc.db, separados del teléfono. Usa el botón Aleatorio y copia el texto para compartir. La vibración, la sacudida y la batería corresponden al APK.
+
+## Catálogo nacional
+
+La aplicación combina la ficha descargada por número nacional con el índice local names.js. Los datos de nombres, categorías, evolución, habilidades, tipos y estadísticas proceden de las [tablas de PokeAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). Al actualizar la app las filas previas de SQLite se enriquecen por id. Los filtros de región y tipo se pueden combinar con Guardados.
+
+Las fichas indican la edición de debut y la plataforma. Las reseñas son originales. Cuando falta una reseña individual, la ficha usa la línea evolutiva, los tipos, la primera habilidad y el atributo más alto. El botón de llamada usa Web Audio para generar un tono propio según el número y los atributos. Funciona sin conexión.
