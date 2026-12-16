@@ -69,4 +69,10 @@ Desde esta carpeta ejecuta `python3 pc.py`. Abre http://127.0.0.1:8765 en el nav
 
 La aplicación combina la ficha descargada por número nacional con el índice local names.js. Los datos de nombres, categorías, evolución, habilidades, tipos y estadísticas proceden de las [tablas de PokeAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv). Al actualizar la app las filas previas de SQLite se enriquecen por id. Los filtros de región y tipo se pueden combinar con Guardados.
 
-Las fichas indican la edición de debut y la plataforma. Las reseñas son originales. Cuando falta una reseña individual, la ficha usa la línea evolutiva, los tipos, la primera habilidad y el atributo más alto. El botón de llamada usa Web Audio para generar un tono propio según el número y los atributos. Funciona sin conexión.
+Las fichas indican la edición de debut y la plataforma. Las reseñas son originales. Cuando falta una reseña individual, la ficha usa la línea evolutiva, los tipos, la primera habilidad y el atributo más alto.
+
+## Habilidades y gritos
+
+En Habilidades se pueden buscar las 284 habilidades de las formas incluidas por nombre o efecto. Las fichas muestran sus opciones y distinguen la habilidad oculta. El catálogo se incluye en la aplicación y las explicaciones se pueden consultar sin conexión.
+
+Oír grito reproduce en línea el archivo OGG actual del [repositorio de PokeAPI](https://github.com/PokeAPI/cries) según el número nacional. Se puede detener desde el mismo botón. Cambiar de pantalla interrumpe la reproducción. Los archivos de audio están alojados en la fuente externa.

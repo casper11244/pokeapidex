@@ -1,6 +1,6 @@
 const view = document.querySelector("#view"),
   msg = document.querySelector("#msg");
-const tabs = ["Explorar", "Favoritos", "Historial", "Comparar"];
+const tabs = ["Explorar", "Favoritos", "Historial", "Comparar", "Habilidades"];
 const regions = [
   "Todas las regiones",
   "Kanto",
@@ -77,6 +77,7 @@ let tab = 0,
   busy = false,
   selectedType = "";
 function go(n) {
+  stopCry();
   version++;
   busy = false;
   current = 0;
@@ -86,9 +87,10 @@ function go(n) {
   document.querySelector("nav").innerHTML = tabs
     .map(
       (t, i) =>
-        `<button class="${i === tab ? "active" : ""}" onclick="go(${i})"><b>${["◉", "★", "◷", "⇄"][i]}</b>${t}</button>`,
+        `<button class="${i === tab ? "active" : ""}" onclick="go(${i})"><b>${["◉", "★", "◷", "⇄", "✦"][i]}</b>${t}</button>`,
     )
     .join("");
+  if (tab === 4) return abilityIndex();
   const saved = rows("saved");
   let ids = saved.filter((p) => +p.favorito).map((p) => +p.id);
   if (tab === 2) {
@@ -360,50 +362,77 @@ function description(id) {
     "."
   );
 }
-let audioContext;
-let activeCall;
+let activeCry = null;
+function stopCry() {
+  if (!activeCry) return;
+  activeCry.pause();
+  activeCry.removeAttribute("src");
+  activeCry.load();
+  activeCry = null;
+}
+
 async function playCall(id) {
   const button = document.querySelector("#cry");
+  const status = document.querySelector("#audioStatus");
+  status.textContent = "";
+  if (activeCry) {
+    stopCry();
+    button.textContent = "▶ Oír grito";
+    return;
+  }
+  const audio = new Audio(
+    "https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/" +
+      id +
+      ".ogg",
+  );
+  activeCry = audio;
+  button.textContent = "■ Cargando";
+  function finish(message = "") {
+    if (audio !== activeCry) return;
+    activeCry = null;
+    button.textContent = "▶ Oír grito";
+    status.textContent = message;
+  }
+  const failure = () =>
+    finish(
+      "Audio de PokeAPI no disponible. Comprueba la conexión y vuelve a intentar.",
+    );
+  audio.onended = () => finish();
+  audio.onerror = failure;
+  audio.onplaying = () => {
+    if (activeCry === audio) button.textContent = "■ Detener";
+  };
   try {
-    audioContext ??= new AudioContext();
-    await audioContext.resume();
-    const audio = audioContext;
-    activeCall?.stop();
-    const oscillator = audio.createOscillator();
-    const volume = audio.createGain();
-    const p = catalog[id];
-    const pitch = 150 + p.stats[5] * 2.4 + ((id * 71) % 170);
-    const duration = 0.45 + (id % 13) * 0.034;
-    const start = audio.currentTime;
-    oscillator.type = ["triangle", "square", "sine", "triangle"][id % 4];
-    for (let i = 0; i < 6; i++) {
-      const time = start + (duration * i) / 6;
-      const ratio = 0.65 + ((id * (i + 3) * 37 + p.stats[i]) % 120) / 100;
-      oscillator.frequency.linearRampToValueAtTime(pitch * ratio, time);
-      volume.gain.setValueAtTime(0.001, time);
-      volume.gain.linearRampToValueAtTime(
-        oscillator.type === "square" ? 0.065 : 0.18,
-        time + 0.015,
-      );
-      volume.gain.exponentialRampToValueAtTime(0.001, time + duration / 6);
-    }
-    oscillator.connect(volume).connect(audio.destination);
-    activeCall = oscillator;
-    button.textContent = "♪ Sonando";
-    oscillator.onended = () => {
-      if (activeCall === oscillator) {
-        button.textContent = "▶ Oír llamada";
-        activeCall = null;
-      }
-    };
-    oscillator.start();
-    oscillator.stop(start + duration);
+    await audio.play();
   } catch {
-    button.textContent = "Audio no disponible";
+    failure();
   }
 }
 
+function abilityCard(name, hidden) {
+  return `<article><b>${name}</b>${hidden ? "<small>Oculta</small>" : ""}<p>${effects[name]}</p></article>`;
+}
+
+function abilityIndex() {
+  const names = Object.keys(effects).sort((a, b) => a.localeCompare(b, "es"));
+  view.innerHTML = `<h2>Habilidades · ${names.length}</h2>
+   <input id="skillSearch" type="search" placeholder="Buscar habilidad o efecto" aria-label="Buscar habilidad o efecto">
+   <div class="skills"></div>`;
+  const input = document.querySelector("#skillSearch");
+  const results = view.querySelector(".skills");
+  function filter() {
+    const key = normalize(input.value);
+    results.innerHTML =
+      names
+        .filter((name) => normalize(name + " " + effects[name]).includes(key))
+        .map((name) => abilityCard(name, false))
+        .join("") || "<p>Sin coincidencias.</p>";
+  }
+  input.oninput = filter;
+  filter();
+}
 function detail(p, source) {
+  stopCry();
   current = +p.id;
   msg.textContent = "";
   scrollTo(0, 0);
@@ -412,12 +441,13 @@ function detail(p, source) {
   const [game, system] = debut(current);
   view.innerHTML = `<button onclick="go(tab)">‹ ${tabs[tab]}</button>
 <div class="panel entry" style="--tone:${palette[info.types[0]]}">
-<div class="stage"><small>${number(current)} · ${source}</small><img class="hero" src="${p.imagen}" alt="${title(current)}"><button id="cry" onclick="playCall(current)">▶ Oír llamada</button></div>
+<div class="stage"><small>${number(current)} · ${source}</small><img class="hero" src="${p.imagen}" alt="${title(current)}"><button id="cry" onclick="playCall(current)">▶ Oír grito</button></div><div id="audioStatus" role="status"></div>
 <h1>${title(current)}</h1>${badges(current)}
 <h3>${info.category}</h3><div class="row"><button class="red" id="star">${fav ? "★ Quitar favorito" : "☆ Añadir favorito"}</button><button class="dark" id="send">Compartir</button></div>
 <p class="story">${description(current)}</p>
 <div class="origin"><small>DEBUT · ${system}</small><br>${game}</div>
-<h3>Habilidades</h3><div class="skills">${info.abilities.map(([name, hidden]) => `<b>${name}${hidden ? " · Oculta" : ""}</b>`).join("")}</div>
+<h3>Habilidades</h3>
+<div class="skills">${info.abilities.map(([name, hidden]) => abilityCard(name, hidden)).join("")}</div>
 <section>Peso<b>${p.peso} kg</b></section><section>Altura<b>${p.altura} m</b></section><section>Experiencia base<b>${+p.exp < 0 ? "Sin dato" : p.exp}</b></section>
 <h3>Estadísticas base</h3>
 ${info.stats.map((value, i) => `<div class="stat">${statLabels[i]}<progress value="${value}" max="255"></progress><b>${value}</b></div>`).join("")}

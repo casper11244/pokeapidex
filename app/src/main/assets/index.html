@@ -5,7 +5,7 @@
     content="width=device-width,initial-scale=1"
   /><meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'self' file:; connect-src https://pokeapi.co https://raw.githubusercontent.com; img-src data: https://raw.githubusercontent.com; style-src 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'"
+    content="default-src 'self' file:; connect-src https://pokeapi.co https://raw.githubusercontent.com; media-src https://raw.githubusercontent.com; img-src data: https://raw.githubusercontent.com; style-src 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'"
   />
   <style>
     * {
@@ -60,6 +60,338 @@
     nav,
     button,
     select,
+    .stat {
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+    }
+    header small,
+    .expedition small {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    header i {
+      height: 38px;
+      width: 38px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 35% 25%,
+        white 8%,
+        #7ce7ff 15%,
+        #1984c4 60%,
+        #0c4279 65%
+      );
+      box-shadow:
+        0 0 0 3px white,
+        0 0 0 6px var(--ink);
+    }
+    header span {
+      margin-left: auto;
+      letter-spacing: 5px;
+      color: #ffe96b;
+      text-shadow: 1px 2px #772132;
+    }
+    main {
+      padding: 20px 20px 112px;
+    }
+    button,
+    input,
+    select {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 12px;
+      font-size: 15px;
+      border-radius: 9px;
+      min-width: 0;
+      box-shadow: 0 3px var(--ink);
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #1488ae;
+      outline-offset: 3px;
+    }
+    form,
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    input,
+    select,
+    .row > * {
+      flex: 1;
+      width: 0;
+    }
+    .dark {
+      background: var(--ink);
+      color: white;
+    }
+    .red {
+      background: #c72642;
+      color: white;
+    }
+    .expedition {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(#21365d, #396a82);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px var(--ink);
+      border-radius: 12px;
+      color: white;
+      padding: 23px;
+      margin-bottom: 20px;
+    }
+    .expedition:before,
+    .expedition:after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+    }
+    .expedition:before {
+      background:
+        radial-gradient(circle at 72% 47%, #ffe29c 0 32px, transparent 33px),
+        radial-gradient(white 1px, transparent 1.6px) 0 0/67px 41px;
+      mask-image: linear-gradient(90deg, transparent 25%, black 60%);
+    }
+    .expedition:after {
+      background: #16324a;
+      clip-path: polygon(
+        0 96%,
+        36% 96%,
+        36% 88%,
+        47% 88%,
+        47% 78%,
+        52% 78%,
+        52% 67%,
+        56% 67%,
+        56% 59%,
+        60% 59%,
+        60% 69%,
+        64% 69%,
+        64% 78%,
+        72% 78%,
+        72% 71%,
+        78% 71%,
+        78% 60%,
+        83% 60%,
+        83% 50%,
+        90% 50%,
+        90% 60%,
+        100% 60%,
+        100% 100%,
+        0 100%
+      );
+    }
+    .expedition h1 {
+      margin: 3px 0 11px;
+      font-size: clamp(20px, 4vw, 32px);
+      letter-spacing: -1px;
+    }
+    .expedition small {
+      color: var(--mint);
+    }
+    .expedition button {
+      background: #ffdc65;
+    }
+    .expedition b {
+      font: 700 13px monospace;
+    }
+    progress {
+      accent-color: #148f83;
+      width: 100%;
+      height: 12px;
+    }
+    .expedition progress {
+      accent-color: var(--mint);
+      width: 45%;
+      margin-right: 10px;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 22px 0 14px;
+    }
+    h2 span {
+      color: #526579;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(177px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        linear-gradient(155deg, var(--tone) 0 11%, transparent 11%),
+        linear-gradient(#ffffffb8, #ffffffed), var(--tone);
+      padding: 12px 4px;
+      position: relative;
+      transition: transform 0.14s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px var(--ink);
+    }
+    .card small {
+      align-self: flex-end;
+      margin-right: 7px;
+      color: #32465a;
+      font-size: 13px;
+    }
+    .card img,
+    .hero {
+      width: 100%;
+      height: 130px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 0 #16273b22);
+    }
+    .card img {
+      background: radial-gradient(
+        ellipse 35% 6% at 50% 91%,
+        #11334e1c 97%,
+        transparent
+      );
+    }
+    .card b {
+      margin: 7px 0 6px;
+      font: 800 18px system-ui;
+      letter-spacing: -0.6px;
+    }
+    em {
+      display: inline-block;
+      border-radius: 5px;
+      border: 1px solid #16273b55;
+      padding: 4px 10px;
+      font: 800 14px system-ui;
+      margin: 2px;
+      color: #112036;
+    }
+    .card em {
+      font-size: 12px;
+      padding: 3px 7px;
+    }
+    .panel {
+      padding: 18px;
+      text-align: center;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      box-shadow: 0 4px var(--ink);
+      margin: 16px auto;
+    }
+    .entry,
+    .entry + .row,
+    #results {
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .stage {
+      position: relative;
+      border: 2px solid var(--ink);
+      border-radius: 9px;
+      background:
+        repeating-linear-gradient(transparent 0 3px, #ffffff22 3px 4px),
+        radial-gradient(ellipse 29% 7% at 50% 86%, #17294033 99%, transparent),
+        linear-gradient(#ffffff66 0 70%, #ffffffaa 70%), var(--tone);
+    }
+    .stage small,
+    .stage button {
+      position: absolute;
+      z-index: 1;
+      left: 9px;
+      top: 9px;
+      background: var(--ink);
+      color: white;
+      padding: 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .stage button {
+      left: auto;
+      top: auto;
+      bottom: 10px;
+      right: 8px;
+      background: white;
+      color: var(--ink);
+    }
+    .hero {
+      height: 235px;
+    }
+    .stage .hero {
+      padding: 17px 0 29px;
+    }
+    .entry h1 {
+      margin: 12px 0 5px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 15px 0 8px;
+    }
+    .story {
+      text-align: left;
+      line-height: 1.55;
+      margin: 10px auto;
+      border: 2px solid var(--ink);
+      border-left: 8px solid var(--tone);
+      padding: 13px;
+      background: white;
+      border-radius: 6px;
+    }
+    .origin {
+      color: #384c62;
+      font-weight: 700;
+    }
+
+    .skills {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+      text-align: left;
+    }
+    .skills article {
+      background: #edf4f4;
+      border-left: 5px solid var(--tone, #14736c);
+      padding: 12px 14px;
+      border-radius: 6px;
+    }
+    .skills p {
+      margin: 5px 0 0;
+      line-height: 1.5;
+    }
+    .skills small {
+      margin-left: 10px;
+      background: #41447a;
+      color: white;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-weight: 700;
+    }
+    #skillSearch {
+      width: 100%;
+      font-size: 16px;
+    }
+    #audioStatus:not(:empty) {
+      padding: 10px;
+      color: #a92339;
+    }
     .stat {
       font-family: ui-monospace, monospace;
       font-weight: 800;
@@ -485,6 +817,17 @@
       }
       .row .hero {
         height: 155px;
+      }
+    }
+    @media (max-width: 620px) {
+      nav {
+        gap: 0;
+        padding: 5px 2px;
+      }
+      nav button {
+        font-family: system-ui;
+        font-size: clamp(9px, 2.8vw, 12px);
+        letter-spacing: -0.35px;
       }
     }
   </style>
