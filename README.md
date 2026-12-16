@@ -60,3 +60,7 @@ Las capturas en pruebas proceden de Chrome con la interfaz del proyecto y un ada
 | Comparar al elegir dos especies | Dos filas de pokemon | Solicita dos distintas o indica dato ausente | Conserva fichas y recalcula al entrar |
 
 Datos de [PokeAPI](https://pokeapi.co/) e imágenes de [PokeAPI sprites](https://github.com/PokeAPI/sprites). Proyecto educativo de aficionados.
+
+## Ejecutar en PC sin emulador
+
+Desde esta carpeta ejecuta `python3 pc.py`. Abre http://127.0.0.1:8765 en el navegador y conserva la terminal abierta. Ctrl+C detiene el servidor. Los datos de escritorio se guardan en build/campo-pc.db, separados del teléfono. Usa el botón Aleatorio y copia el texto para compartir. La vibración, la sacudida y la batería corresponden al APK.
